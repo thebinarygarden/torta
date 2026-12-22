@@ -8,6 +8,7 @@ release/
 
 # local data (headless dev server database)
 .data/
+icon-variants
 
 # editor & os
 .idea/
