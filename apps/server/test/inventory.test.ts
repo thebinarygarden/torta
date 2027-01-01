@@ -89,10 +89,11 @@ describe('ingredients and inventory', () => {
     ]);
   });
 
-  test('ingredients default to none, regular and on the side', async () => {
+  test('ingredients default to none, regular, on the side and lite', async () => {
     expect(onion).toMatchObject({
       allowNone: true,
       allowSide: true,
+      allowLite: true,
       allowExtra: false,
       extraPriceCents: 0,
     });
@@ -240,7 +241,7 @@ describe('ingredients and inventory', () => {
     });
   });
 
-  test('extra adds its price and a second portion; on the side the same', async () => {
+  test('extra adds its price and a second portion; on the side the same; lite half', async () => {
     await api.patch(`/admin/ingredients/${beefIngredient.id}`, {
       allowExtra: true,
       extraPriceCents: 150,
@@ -248,13 +249,15 @@ describe('ingredients and inventory', () => {
     const regular = await order();
     const extra = await order([{ id: beefIngredient.id, choice: 'extra' }]);
     const side = await order([{ id: beefIngredient.id, choice: 'side' }]);
+    const lite = await order([{ id: beefIngredient.id, choice: 'lite' }]);
+    expect(lite.subtotalCents).toBe(regular.subtotalCents);
     expect(extra.subtotalCents - regular.subtotalCents).toBe(150);
     expect(side.subtotalCents).toBe(regular.subtotalCents);
-    for (const o of [regular, extra, side]) {
+    for (const o of [regular, extra, side, lite]) {
       await advance(o, 'completed');
     }
-    // 120 + 240 + 120 grams.
-    expect((await inventory())[0].expectedLeft).toBe(3520);
+    // 120 + 240 + 120 + 60 grams.
+    expect((await inventory())[0].expectedLeft).toBe(3460);
   });
 
   test('a barcode can only belong to one item', async () => {

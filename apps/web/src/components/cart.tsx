@@ -199,8 +199,9 @@ export function CartLines({
   }
   return (
     <div className="tt-cart-lines">
-      {cart.lines.map((line) => (
-        <div className="tt-line" key={line.key + line.notes}>
+      {cart.lines.map((line, index) => (
+        // Two lines can differ only by their note, so their place tells them apart.
+        <div className="tt-line" key={index}>
           <button
             type="button"
             className="tt-line-info"
@@ -249,8 +250,10 @@ export function CartLines({
             <Input
               size="sm"
               placeholder={t.order.note}
+              enterKeyHint="done"
               value={line.notes}
               onChange={(e) => cart.setNote(line, e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
             />
             <IconButton
               size="sm"
@@ -414,12 +417,13 @@ function ModifierPicker({
               {item.ingredients.map((i) => {
                 const current = served[i.id] ?? 'regular';
                 const options = (
-                  ['none', 'regular', 'side', 'extra'] as const
+                  ['none', 'regular', 'side', 'lite', 'extra'] as const
                 ).filter(
                   (c) =>
                     c === 'regular' ||
                     (c === 'none' && i.allowNone) ||
                     (c === 'side' && i.allowSide) ||
+                    (c === 'lite' && i.allowLite) ||
                     (c === 'extra' && i.allowExtra)
                 );
                 return (

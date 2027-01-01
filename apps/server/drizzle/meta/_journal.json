@@ -22,6 +22,13 @@
       "when": 1795719759996,
       "tag": "0002_order_type",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798842611767,
+      "tag": "0003_ingredient_lite",
+      "breakpoints": true
     }
   ]
 }

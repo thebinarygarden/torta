@@ -21,11 +21,12 @@ export function choiceLabel(t: Dict, c: IngredientChoice | 'regular'): string {
     none: t.orders.choiceNone,
     regular: t.orders.choiceRegular,
     side: t.orders.choiceSide,
+    lite: t.orders.choiceLite,
     extra: t.orders.choiceExtra,
   }[c];
 }
 
-/** One change as the kitchen reads it: "no onion", "extra cilantro". */
+/** One change as the kitchen reads it: "no onion", "lite salsa", "extra cilantro". */
 export function ingredientNote(
   t: Dict,
   i: { name: string; choice: IngredientChoice }
@@ -33,6 +34,7 @@ export function ingredientNote(
   const text = {
     none: t.orders.without,
     side: t.orders.onSide,
+    lite: t.orders.liteOf,
     extra: t.orders.extraOf,
   };
   return format(text[i.choice], { name: i.name });

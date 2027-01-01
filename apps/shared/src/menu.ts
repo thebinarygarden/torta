@@ -7,6 +7,9 @@ const sortOrder = z.number().int().min(0).optional();
 export const categoryInput = z.object({ name, sortOrder });
 export const categoryPatch = categoryInput.partial();
 
+/** Categories, or one category's items, in the order they should show. */
+export const sortInput = z.object({ ids: z.array(z.uuid()).min(1).max(500) });
+
 export const itemInput = z.object({
   categoryId: z.uuid(),
   name,
@@ -39,6 +42,7 @@ const ingredient = z.object({
   qty: z.number().positive().max(1_000_000).nullable().optional(),
   allowNone: z.boolean().optional(),
   allowSide: z.boolean().optional(),
+  allowLite: z.boolean().optional(),
   allowExtra: z.boolean().optional(),
   extraPriceCents: cents.optional(),
   sortOrder,
@@ -77,6 +81,7 @@ export type Ingredient = {
   qty: number | null;
   allowNone: boolean;
   allowSide: boolean;
+  allowLite: boolean;
   allowExtra: boolean;
   extraPriceCents: number;
   sortOrder: number;

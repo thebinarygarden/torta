@@ -93,6 +93,35 @@ describe('menu, orders and sales', () => {
     ).toBeGreaterThan(5);
   });
 
+  test('items and categories can be put in any order', async () => {
+    const names = async () => {
+      const { body } = await api.get('/menu');
+      return {
+        categories: body.categories.map((c: { name: string }) => c.name),
+        items: body.categories
+          .find((c: { id: string }) => c.id === menu.cat.id)
+          .items.map((i: { name: string }) => i.name),
+      };
+    };
+    const drinks = (await api.post('/admin/categories', { name: 'drinks' }))
+      .body;
+    const flip = await api.put('/admin/categories/order', {
+      ids: [drinks.id, menu.cat.id],
+    });
+    expect(flip.status).toBe(200);
+    await api.put('/admin/items/order', { ids: [menu.agua.id, menu.taco.id] });
+    expect(await names()).toEqual({
+      categories: ['drinks', 'tacos'],
+      items: ['agua fresca', 'taco'],
+    });
+    await api.put('/admin/items/order', { ids: [menu.taco.id, menu.agua.id] });
+    await api.delete(`/admin/categories/${drinks.id}`);
+    expect(await names()).toEqual({
+      categories: ['tacos'],
+      items: ['taco', 'agua fresca'],
+    });
+  });
+
   test('invalid input is a 400 with issues', async () => {
     const res = await api.post('/admin/items', {
       categoryId: 'nope',

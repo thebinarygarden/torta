@@ -163,11 +163,12 @@ async function priceLines(
       if (!ing) throw new ApiError(400, 'unknown_ingredient');
       const allowed =
         !adjusted.some((a) => a.id === id) &&
-        (choice === 'none'
-          ? ing.allowNone
-          : choice === 'side'
-            ? ing.allowSide
-            : ing.allowExtra);
+        {
+          none: ing.allowNone,
+          side: ing.allowSide,
+          lite: ing.allowLite,
+          extra: ing.allowExtra,
+        }[choice];
       if (!allowed) throw new ApiError(400, 'ingredient_choice', ing.name);
       adjusted.push({
         id: ing.id,
@@ -182,9 +183,16 @@ async function priceLines(
     for (const ing of itemIngs) {
       const inv = ing.inventoryItemId && invById.get(ing.inventoryItemId);
       if (!inv || ing.qty == null) continue;
-      // None uses nothing, extra a second portion, on the side the same.
+      // None uses nothing, lite half, extra a second portion, on the side the same.
       const choice = adjusted.find((a) => a.id === ing.id)?.choice;
-      const portions = choice === 'none' ? 0 : choice === 'extra' ? 2 : 1;
+      const portions =
+        choice === 'none'
+          ? 0
+          : choice === 'lite'
+            ? 0.5
+            : choice === 'extra'
+              ? 2
+              : 1;
       if (portions === 0) continue;
       const qty = ing.qty * portions * line.qty;
       usage.push({

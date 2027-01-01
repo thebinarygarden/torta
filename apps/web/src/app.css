@@ -352,7 +352,8 @@ p {
 .tt-ticket li .tt-small {
   font-size: var(--text-sm);
 }
-/* Ingredient changes: red for none, green for extra, info for on the side. */
+/* Ingredient changes: red for none, green for extra, info for on the side,
+   warn for lite. */
 .tt-change {
   display: inline-block;
   padding: 0 var(--space-2);
@@ -369,6 +370,9 @@ p {
 }
 .tt-change[data-choice='side'] {
   border-color: var(--info);
+}
+.tt-change[data-choice='lite'] {
+  border-color: var(--warn);
 }
 /* One change per line, so none hides at the end of a row. */
 .tt-ticket[data-cancelled] {
@@ -609,6 +613,12 @@ p {
   margin: 0;
   padding: 0;
   border: 0;
+}
+/* The ways to serve an ingredient, two to a row. */
+.tt-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2) var(--space-4);
 }
 .tt-code {
   font: var(--type-code);

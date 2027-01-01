@@ -15,10 +15,10 @@ import {
   Select,
   Switch,
 } from '@binarygarden/flora/form';
-import { IconPlus, IconTrashcan } from '@binarygarden/flora/icons';
+import { IconArrow, IconPlus, IconTrashcan } from '@binarygarden/flora/icons';
 import { useDialog, useToast } from '@binarygarden/flora/overlay';
 import { Badge, Card, EmptyState } from '@binarygarden/flora/ui';
-import { del, get, patch, post } from '../../api/http';
+import { del, get, patch, post, put } from '../../api/http';
 import { choiceLabel, groupRule } from '../../components/choices';
 import { useHealth } from '../../components/health';
 import { formatCents, parseDollars, toDollars } from '../../components/money';
@@ -79,11 +79,12 @@ export function AdminMenu() {
 
   const category = menu?.categories.find((c) => c.id === categoryId);
   const money = (c: number) => formatCents(c, health.currency);
-  /** "none · on the side · extra +$0.50" */
+  /** "none · on the side · lite · extra +$0.50" */
   const servedAs = (ing: Ingredient) => {
     const allowed = [
       ing.allowNone && choiceLabel(t, 'none'),
       ing.allowSide && choiceLabel(t, 'side'),
+      ing.allowLite && choiceLabel(t, 'lite'),
       ing.allowExtra &&
         choiceLabel(t, 'extra') +
           (ing.extraPriceCents > 0 ? ` +${money(ing.extraPriceCents)}` : ''),
@@ -92,6 +93,35 @@ export function AdminMenu() {
   };
 
   if (!menu) return null;
+
+  /** Up and down arrows that move one row of a list a place. */
+  const moveButtons = (path: string, rows: { id: string }[], index: number) => {
+    const move = (to: number) => {
+      const ids = rows.map((r) => r.id);
+      ids.splice(to, 0, ...ids.splice(index, 1));
+      return run(put(path, { ids }));
+    };
+    return (
+      <>
+        <IconButton
+          size="sm"
+          label={t.menu.moveUp}
+          disabled={index === 0}
+          onClick={() => move(index - 1)}
+        >
+          <IconArrow size={12} orientation="up" />
+        </IconButton>
+        <IconButton
+          size="sm"
+          label={t.menu.moveDown}
+          disabled={index === rows.length - 1}
+          onClick={() => move(index + 1)}
+        >
+          <IconArrow size={12} orientation="down" />
+        </IconButton>
+      </>
+    );
+  };
 
   // /admin/menu, or a category that was just deleted, opens the first one.
   const first = menu.categories[0];
@@ -125,6 +155,11 @@ export function AdminMenu() {
           <div className="tt-row" data-between>
             <h2>{category.name}</h2>
             <span className="tt-row">
+              {moveButtons(
+                '/admin/categories/order',
+                menu.categories,
+                menu.categories.indexOf(category)
+              )}
               <Button
                 variant="ghost"
                 size="sm"
@@ -163,7 +198,7 @@ export function AdminMenu() {
             </EmptyState>
           )}
 
-          {category.items.map((item) => (
+          {category.items.map((item, index) => (
             <Card key={item.id} padding="md">
               <div className="tt-item-row">
                 <div className="tt-item-head">
@@ -188,6 +223,7 @@ export function AdminMenu() {
                       )
                     }
                   />
+                  {moveButtons('/admin/items/order', category.items, index)}
                   <Button
                     variant="ghost"
                     size="sm"
@@ -673,6 +709,7 @@ function IngredientDialog({
     qty: number | null;
     allowNone: boolean;
     allowSide: boolean;
+    allowLite: boolean;
     allowExtra: boolean;
     extraPriceCents: number;
   }) => void;
@@ -682,6 +719,7 @@ function IngredientDialog({
   const [name, setName] = useState(ingredient?.name ?? '');
   const [allowNone, setAllowNone] = useState(ingredient?.allowNone ?? true);
   const [allowSide, setAllowSide] = useState(ingredient?.allowSide ?? true);
+  const [allowLite, setAllowLite] = useState(ingredient?.allowLite ?? true);
   const [allowExtra, setAllowExtra] = useState(ingredient?.allowExtra ?? false);
   const [extraPrice, setExtraPrice] = useState(
     ingredient ? toDollars(ingredient.extraPriceCents) : '0'
@@ -711,6 +749,7 @@ function IngredientDialog({
           qty: linked ? base : null,
           allowNone,
           allowSide,
+          allowLite,
           allowExtra,
           extraPriceCents: allowExtra ? extraCents : 0,
         })
@@ -733,21 +772,28 @@ function IngredientDialog({
       />
       <fieldset className="tt-fieldset">
         <legend className="tt-label">{t.menu.servedAs}</legend>
-        <Checkbox
-          label={choiceLabel(t, 'none')}
-          checked={allowNone}
-          onChange={(e) => setAllowNone(e.target.checked)}
-        />
-        <Checkbox
-          label={choiceLabel(t, 'side')}
-          checked={allowSide}
-          onChange={(e) => setAllowSide(e.target.checked)}
-        />
-        <Checkbox
-          label={choiceLabel(t, 'extra')}
-          checked={allowExtra}
-          onChange={(e) => setAllowExtra(e.target.checked)}
-        />
+        <div className="tt-columns">
+          <Checkbox
+            label={choiceLabel(t, 'none')}
+            checked={allowNone}
+            onChange={(e) => setAllowNone(e.target.checked)}
+          />
+          <Checkbox
+            label={choiceLabel(t, 'side')}
+            checked={allowSide}
+            onChange={(e) => setAllowSide(e.target.checked)}
+          />
+          <Checkbox
+            label={choiceLabel(t, 'lite')}
+            checked={allowLite}
+            onChange={(e) => setAllowLite(e.target.checked)}
+          />
+          <Checkbox
+            label={choiceLabel(t, 'extra')}
+            checked={allowExtra}
+            onChange={(e) => setAllowExtra(e.target.checked)}
+          />
+        </div>
         {allowExtra && (
           <Input
             label={t.menu.extraPrice}

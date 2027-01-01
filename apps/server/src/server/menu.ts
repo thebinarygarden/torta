@@ -68,6 +68,7 @@ export async function getMenu(db: Db): Promise<Menu> {
       qty: ing.qty,
       allowNone: ing.allowNone,
       allowSide: ing.allowSide,
+      allowLite: ing.allowLite,
       allowExtra: ing.allowExtra,
       extraPriceCents: ing.extraPriceCents,
       sortOrder: ing.sortOrder,
