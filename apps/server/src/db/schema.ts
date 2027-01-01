@@ -173,6 +173,7 @@ export const ingredients = pgTable('ingredients', {
   qty: doublePrecision('qty'),
   allowNone: boolean('allow_none').notNull().default(true),
   allowSide: boolean('allow_side').notNull().default(true),
+  allowLite: boolean('allow_lite').notNull().default(true),
   allowExtra: boolean('allow_extra').notNull().default(false),
   extraPriceCents: integer('extra_price_cents').notNull().default(0),
   sortOrder: integer('sort_order').notNull().default(0),

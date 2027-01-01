@@ -1,0 +1,1 @@
+ALTER TABLE "ingredients" ADD COLUMN "allow_lite" boolean DEFAULT true NOT NULL;

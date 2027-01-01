@@ -11,6 +11,7 @@ import {
   modifierGroupPatch,
   modifierInput,
   modifierPatch,
+  sortInput,
 } from '@torta/shared';
 import { schema } from '../../db';
 import {
@@ -54,6 +55,34 @@ export function menuRoutes({ db, broadcast }: AppDeps) {
       .where(eq(schema.categories.id, c.req.param('id')))
       .returning();
     if (rows.length === 0) return c.json({ error: 'not_found' }, 404);
+    changed();
+    return c.json({ ok: true });
+  });
+
+  // Each row's place in the list becomes its sort order.
+  admin.put('/categories/order', json(sortInput), async (c) => {
+    const { ids } = c.req.valid('json');
+    await db.transaction(async (tx) => {
+      for (const [sortOrder, id] of ids.entries()) {
+        await tx
+          .update(schema.categories)
+          .set({ sortOrder })
+          .where(eq(schema.categories.id, id));
+      }
+    });
+    changed();
+    return c.json({ ok: true });
+  });
+  admin.put('/items/order', json(sortInput), async (c) => {
+    const { ids } = c.req.valid('json');
+    await db.transaction(async (tx) => {
+      for (const [sortOrder, id] of ids.entries()) {
+        await tx
+          .update(schema.items)
+          .set({ sortOrder })
+          .where(eq(schema.items.id, id));
+      }
+    });
     changed();
     return c.json({ ok: true });
   });
@@ -208,6 +237,7 @@ export function menuRoutes({ db, broadcast }: AppDeps) {
         qty: next.qty,
         allowNone: next.allowNone,
         allowSide: next.allowSide,
+        allowLite: next.allowLite,
         allowExtra: next.allowExtra,
         extraPriceCents: next.extraPriceCents,
         sortOrder: next.sortOrder,

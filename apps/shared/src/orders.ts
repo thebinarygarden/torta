@@ -21,7 +21,7 @@ export function canTransition(from: OrderStatus, to: OrderStatus): boolean {
 const notes = z.string().trim().max(200).optional();
 
 /** How an ingredient is served when it isn't the regular way. */
-export const ingredientChoice = z.enum(['none', 'side', 'extra']);
+export const ingredientChoice = z.enum(['none', 'side', 'lite', 'extra']);
 export type IngredientChoice = z.infer<typeof ingredientChoice>;
 
 /** Where the order is eaten. Null when the restaurant doesn't ask. */
@@ -64,7 +64,7 @@ export const orderStatusInput = z.object({
 export type OrderInput = z.infer<typeof orderInput>;
 
 export type OrderModifier = { id: string; name: string; priceCents: number };
-/** An ingredient served differently from regular: none, on the side, extra. */
+/** An ingredient served differently from regular: none, on the side, lite, extra. */
 export type OrderIngredient = {
   id: string;
   name: string;
